@@ -6,23 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('tenants', function (Blueprint $table) {
-            $table->id('tenant_id');
+            $table->id(); // ✅ id (default primary key)
             $table->string('hotel_name');
             $table->text('address');
-            $table->string('contact_number' ,20);
-            $table->timestamp('created_at')->default(DB::raw('CURRENT_TIMESTAMP'));
+            $table->string('contact_number', 20);
+            $table->timestamps(); // ✅ created_at + updated_at
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('tenants');

@@ -10,73 +10,51 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { usePage } from '@inertiajs/react';
-import { SharedData } from '@/types';
+import { usePage, Link } from '@inertiajs/react';
+import { SharedData, NavItem } from '@/types';
 import { dashboard } from '@/routes';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
-import { Bed, BookOpen, Building, Building2, CalendarCheck, Folder, LayoutGrid, Users } from 'lucide-react';
+import {
+    Bed,
+    BookOpen,
+    Building2,
+    CalendarCheck,
+    Folder,
+    LayoutGrid,
+    Users,
+} from 'lucide-react';
 import AppLogo from './app-logo';
 
+/* -------------------- NAV ITEMS -------------------- */
+
 const managerNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Rooms',
-        href: '/rooms',
-        icon: Bed,
-    },
-    {
-        title: 'Guest',
-        href: '/guests',
-        icon: Users,
-    },
-    {
-        title: 'Bookings',
-        href: '/bookings',
-        icon: CalendarCheck,
-    },
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Rooms', href: '/rooms', icon: Bed },
+    { title: 'Guests', href: '/guests', icon: Users },
+    { title: 'Bookings', href: '/bookings', icon: CalendarCheck },
 ];
 
 const adminNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Assign Manager',
-        href: '/assign-manager',
-        icon: Users,
-    },
-    {
-        title: 'Manage Hotels',
-        href: '/hotels',
-        icon: Building2,
-    },
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Assign Manager', href: '/assign-manager', icon: Users },
+    { title: 'Manage Hotels', href: '/hotels', icon: Building2 },
 ];
 
 const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+    { title: 'Repository', href: 'https://github.com/laravel/react-starter-kit', icon: Folder },
+    { title: 'Documentation', href: 'https://laravel.com/docs/starter-kits#react', icon: BookOpen },
 ];
 
+/* -------------------- SIDEBAR -------------------- */
+
 export function AppSidebar() {
-    const {auth} = usePage<SharedData>().props;
+    const { auth } = usePage<SharedData>().props;
     const user = auth?.user;
-    if (user?.role === 'manager' && !user?.tenant_id){
-            return (
+
+    // ✅ DEFAULT: haddii role la waayo → manager menu
+    const navItems: NavItem[] =
+        user?.role === 'admin' ? adminNavItems : managerNavItems;
+
+    return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
                 <SidebarMenu>
@@ -91,7 +69,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={[{title: 'Dashboard', href: '/dashboard' ,icon: LayoutGrid}]} />
+                <NavMain items={navItems} />
             </SidebarContent>
 
             <SidebarFooter>
@@ -100,30 +78,4 @@ export function AppSidebar() {
             </SidebarFooter>
         </Sidebar>
     );
-    }
-    const isAdmin = user?.role === 'admin';
-    return (
-    <Sidebar collapsible="icon" variant="inset">
-        <SidebarHeader>
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" asChild>
-                        <Link href={dashboard()} prefetch>
-                            <AppLogo />
-                        </Link>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
-        </SidebarHeader>
-
-        <SidebarContent>
-            <NavMain items={isAdmin ? adminNavItems : managerNavItems} />
-        </SidebarContent>
-
-        <SidebarFooter>
-            <NavFooter items={footerNavItems} className="mt-auto" />
-            <NavUser />
-        </SidebarFooter>
-    </Sidebar>
-);
 }
